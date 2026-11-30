@@ -744,7 +744,7 @@ class Store(ctx: Context) {
         return "${m / 60} ч ${m % 60} м"
     }
 
-    fun setTitle(id: String) {
+    fun wearTitle(id: String) {
         if (id.isNotEmpty() && id !in titles) return
         title = id
         save()
