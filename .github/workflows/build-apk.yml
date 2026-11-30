@@ -1,8 +1,6 @@
 name: Build APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: write
 jobs:
@@ -10,6 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Номер сборки = 1100 + номер запуска, чтобы быть выше уже установленной 1029
+      - name: Set build number
+        run: echo "BUILD_NUMBER=$((1100 + ${{ github.run_number }}))" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" yuneko.apk \
-            --title "yuneko build ${{ github.run_number }}" \
-            --notes "Автоматическая сборка ${{ github.run_number }} (${{ github.sha }})" \
+          gh release create "build-$BUILD_NUMBER" yuneko.apk \
+            --title "yuneko build $BUILD_NUMBER" \
+            --notes "Автоматическая сборка $BUILD_NUMBER (${{ github.sha }})" \
             --latest
