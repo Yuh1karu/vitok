@@ -98,7 +98,7 @@ fun ShopScreen(store: Store, modifier: Modifier = Modifier, onBack: () -> Unit) 
                 t.desc + if (own) (if (wearing) " Сейчас надет." else " Куплено, можно надеть.") else "",
             ) {
                 if (own) {
-                    OutlinedButton(onClick = { store.setTitle(if (wearing) "" else t.id) }) {
+                    OutlinedButton(onClick = { store.wearTitle(if (wearing) "" else t.id) }) {
                         Text(if (wearing) "Снять" else "Надеть")
                     }
                 } else {
