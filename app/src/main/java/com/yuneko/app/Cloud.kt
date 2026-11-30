@@ -147,7 +147,7 @@ class Cloud(ctx: Context) {
             .apply()
     }
 
-    fun setShare(v: Boolean) { share = v; saveAll() }
+    fun updateShare(v: Boolean) { share = v; saveAll() }
 
     // ---------- сеть ----------
     private suspend fun raw(method: String, path: String, body: String?, extra: Map<String, String>, useToken: Boolean): Resp =
