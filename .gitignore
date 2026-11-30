@@ -1,6 +1,0 @@
-build/
-.gradle/
-local.properties
-*.keystore
-*.jks
-!app/yuneko-ci.jks
