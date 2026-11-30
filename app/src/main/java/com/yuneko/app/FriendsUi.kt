@@ -205,7 +205,7 @@ fun FriendsScreen(store: Store, cloud: Cloud, modifier: Modifier = Modifier) {
                     Text("Показывать прогресс друзьям")
                     Muted("Серия, минуты за 7 дней, уроки, титул. Искры не показываются.")
                 }
-                Switch(checked = cloud.share, onCheckedChange = { cloud.setShare(it) })
+                Switch(checked = cloud.share, onCheckedChange = { cloud.updateShare(it) })
             }
         }
 
