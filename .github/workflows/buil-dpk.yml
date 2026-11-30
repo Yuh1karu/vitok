@@ -1,0 +1,36 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+      - name: Build release APK
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk yuneko.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yuneko-apk
+          path: yuneko.apk
+      # Релиз с тегом build-N: приложение проверяет его и предлагает обновиться
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" yuneko.apk \
+            --title "yuneko build ${{ github.run_number }}" \
+            --notes "Автоматическая сборка ${{ github.run_number }} (${{ github.sha }})" \
+            --latest
