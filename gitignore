@@ -1,0 +1,7 @@
+*.keystore
+*.jks
+*SECRETS*
+.env
+.env.*
+*.pem
+*.p12
