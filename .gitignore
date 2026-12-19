@@ -5,3 +5,9 @@
 .env.*
 *.pem
 *.p12
+
+# Десктопная версия
+desktop/app/
+desktop/dist/
+desktop/node_modules/
+desktop/build/
