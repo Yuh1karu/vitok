@@ -1,0 +1,103 @@
+# Десктопная версия: Windows (.exe), macOS (.dmg), Linux (.AppImage и .deb).
+# Запуск вручную: Actions -> Build Desktop -> Run workflow.
+# Установщики публикуются отдельным релизом "desktop-N" и НЕ становятся "latest",
+# поэтому обновление Android-приложения (оно читает releases/latest) не ломается.
+# Секреты не нужны. Установщики без цифровой подписи: Windows и macOS покажут предупреждение.
+name: Build Desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  icon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: PNG-иконка из SVG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p desktop/build
+          rsvg-convert -w 1024 -h 1024 icon/vitok-cat.svg -o desktop/build/icon.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-icon
+          path: desktop/build/icon.png
+
+  build:
+    needs: icon
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-icon
+          path: desktop/build
+
+      - name: Подготовить приложение
+        working-directory: desktop
+        env:
+          BUILD: ${{ github.run_number }}
+        run: node prepare.js
+
+      - name: Установить зависимости
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Собрать установщик
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*-latest
+          merge-multiple: true
+          path: out
+
+      - name: Опубликовать релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          gh release create "desktop-${{ github.run_number }}" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Виток для компьютера, сборка ${{ github.run_number }}" \
+            --notes "Установщики для Windows, macOS и Linux. Без цифровой подписи." \
+            --latest=false
