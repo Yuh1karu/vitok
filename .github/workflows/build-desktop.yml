@@ -101,3 +101,4 @@ jobs:
             --title "Виток для компьютера, сборка ${{ github.run_number }}" \
             --notes "Установщики для Windows, macOS и Linux. Без цифровой подписи." \
             --latest=false
+
